@@ -54,23 +54,148 @@ A motivação para desenvolvimento do MOP é:
 
 ### Evolução do Processo OPIN
 
-#### Processo Atual
+A evolução do processo OPIN pode ser visualizada em três estágios distintos, conforme ilustrado no diagrama oficial:
+
+#### 1. Processo Atual
+
+No modelo atual, a comunicação é direta entre os participantes:
+
 ```
-OP (Open Provider) ←→ RP (Relying Party)
-     Request/Response
+┌─────┐                    ┌─────┐
+│ RP  │                    │ OP  │
+│(RP) │                    │(OP) │
+└──┬──┘                    └──┬──┘
+   │                          │
+   │      Request             │
+   ├─────────────────────────>│
+   │                          │
+   │      Response            │
+   │<─────────────────────────┤
+   │                          │
+   ▼                          ▼
+┌─────────────────────────────┐
+│          PCM                │
+│   (Ponto Central de          │
+│    Mensageria)               │
+└─────────────────────────────┘
 ```
 
-#### Evolução (Modelo Container MOP)
+**Características**:
+- Comunicação direta entre **RP (Relying Party)** e **OP (Open Provider)**
+- Intermediação através do **PCM (Ponto Central de Mensageria)**
+- Fluxo síncrono Request/Response
+- Sem processamento intermediário de dados
+
+**Nota**: Este é o modelo atualmente em produção no Open Finance BR.
+
+#### 2. Evolução¹ (Modelo Container MOP)
+
+Na primeira evolução, são introduzidos os Containers MOP:
+
 ```
-OP ←→ Container MOP ←→ Estrutura OPIN ←→ Container MOP ←→ RP
+┌─────┐                    ┌─────┐
+│ RP  │                    │ OP  │
+└──┬──┘                    └──┬──┘
+   │                          │
+   │      Request             │
+   ├─────────────────────────>│
+   │                          │
+   │      Response            │
+   │<─────────────────────────┤
+   │                          │
+   ▼                          ▼
+┌─────────────────┐  ┌─────────────────┐
+│ Container MOP   │  │ Container MOP   │
+│  (no RP)        │  │  (no OP)        │
+└────────┬────────┘  └────────┬────────┘
+         │                    │
+         └──────────┬─────────┘
+                    │
+                    ▼
+         ┌──────────────────┐
+         │   Estrutura OPIN  │
+         │  (Centralizada)   │
+         └──────────────────┘
 ```
 
-#### Visão Final (Modelo Evolutivo)
+**Características**:
+- **Container MOP** instalado em cada participante (RP e OP)
+- Containers se conectam à **Estrutura OPIN** centralizada
+- Processamento assíncrono de dados
+- Validação e anonimização intermediária
+- Comunicação Request/Response ainda direta entre RP e OP
+
+**Módulos Iniciais do Container MOP**:
+- **Dados**: Validação e armazenamento anonimizado
+- **Qualidade**: Testes de validação estrutural das APIs
+- **Segurança**: Centralização de logs e eventos de segurança
+
+**Nota**: Este é o modelo proposto em discussão pelo regulador Open Finance, após recomendações do Open Insurance.
+
+#### 3. Visão Final² (Modelo Evolutivo Completo)
+
+Na visão final, os Containers MOP se comunicam entre si:
+
 ```
-OP ←→ Container MOP (Transmissão) ←→ Estrutura OPIN ←→ Container MOP (Recepção) ←→ RP
+┌─────┐                    ┌─────┐
+│ RP  │                    │ OP  │
+└──┬──┘                    └──┬──┘
+   │                          │
+   ▼                          ▼
+┌─────────────────┐  ┌─────────────────┐
+│ Container MOP   │  │ Container MOP   │
+│  (Transmissão)  │  │  (Recepção)     │
+└────────┬────────┘  └────────┬────────┘
+         │                    │
+         │    Request         │
+         ├───────────────────>│
+         │                    │
+         │    Response        │
+         │<───────────────────┤
+         │                    │
+         └──────────┬─────────┘
+                    │
+                    ▼
+         ┌──────────────────┐
+         │   Estrutura OPIN  │
+         │  (Monitoramento,  │
+         │   Reports, Dados) │
+         └──────────────────┘
 ```
 
-A plataforma, em modelo container IaC (Infrastructure as Code), é disponibilizada em **código aberto** para as instituições e hospedada nas respectivas infraestruturas.
+**Características**:
+- **Comunicação entre Containers MOP**: Request/Response agora fluem entre os Containers MOP
+- **Processamento completo**: Validação, anonimização e qualidade antes da comunicação
+- **Rastreamento completo**: Todas as transações são rastreadas e reportadas
+- **Módulos completos**: Todos os módulos (Transmissão, Recepção, Dados, Qualidade, Segurança, Fraudes, Certificados, Integração, Jornadas)
+
+**Fluxo de Comunicação**:
+1. RP envia Request → Container MOP (Transmissão) do RP
+2. Container MOP (Transmissão) processa e valida
+3. Request é enviado → Container MOP (Recepção) do OP
+4. Container MOP (Recepção) processa e valida
+5. Request chega ao OP
+6. OP processa e envia Response → Container MOP (Recepção) do OP
+7. Response é processado e enviado → Container MOP (Transmissão) do RP
+8. Response chega ao RP
+9. Ambos os Containers reportam à Estrutura OPIN
+
+**Benefícios da Visão Final**:
+- **Controle transacional em real time**: Monitoramento completo do fluxo
+- **Maior robustez**: Validações em múltiplos pontos
+- **Geração de insights**: Dados estatísticos do ecossistema
+- **Prevenção contra fraudes**: Análise comportamental
+- **Maior conformidade**: Certificação e controle de certificados
+
+### Modelo Container IaC
+
+A plataforma, em modelo **container IaC (Infrastructure as Code)**, é disponibilizada em **código aberto** para as instituições e hospedada nas respectivas infraestruturas.
+
+**Características do Container**:
+- **Código aberto**: Disponível publicamente
+- **IaC**: Infraestrutura como código
+- **Hospedagem distribuída**: Cada participante hospeda seu próprio container
+- **Modular**: Módulos independentes e acopláveis
 
 ### Contexto do Open Insurance
 
