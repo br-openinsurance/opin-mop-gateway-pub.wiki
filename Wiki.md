@@ -1,6 +1,6 @@
 # MOP Client  - Wiki
 
-Bem-vindo ao wiki técnico do **MOP Client Gateway**. Este documento fornece informações detalhadas sobre arquitetura, implementação, configuração avançada e boas práticas do projeto.
+Bem-vindo ao wiki técnico do **MOP Client**. Este documento fornece informações detalhadas sobre arquitetura, implementação, configuração avançada e boas práticas do projeto.
 
 ## 📑 Índice
 
