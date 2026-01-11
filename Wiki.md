@@ -1313,7 +1313,7 @@ Este wiki fornece uma visão detalhada do **MOP Client Gateway**, cobrindo desde
 
 ---
 
-**Última atualização**: Janeiro 2026
+**Última atualização**: Dezembro 2025
 
 **Confidencialidade**: Este documento contém informações técnicas sobre o MOP Client. Para informações sobre o ecossistema MOP completo, consulte a documentação oficial do Open Insurance Brasil.
 
