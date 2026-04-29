@@ -1,6 +1,6 @@
 # Release Notes
 
-Notas de versão do **MOP Client Gateway**, no estilo do ecossistema MOP (New features, Enhancements, Bug fixes).
+Notas de versão do **MOP Client**, no estilo do ecossistema MOP (New features, Enhancements, Bug fixes).
 
 ---
 
