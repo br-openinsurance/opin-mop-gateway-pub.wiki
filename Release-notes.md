@@ -4,6 +4,22 @@ Notas de versão do **MOP Client**, no estilo do ecossistema MOP (New features, 
 
 *Última atualização do documento: 29 de abril de 2026.*
 
+### Em produção
+
+- **MOP disponível:** o pedido é concluído na hora e a API responde **`200`** — o rastreio segue para o servidor MOP como esperado pela regulação.
+- **MOP indisponível ou instável:** a API responde **`202`** e o pedido fica **retido para nova tentativa**; quando o ambiente normaliza, o reenvio ocorre **sem** a aplicação participante ter de repetir a chamada manualmente.
+- **Infraestrutura:** o **broker de mensagens** usado pela fila de retry tem de estar **sempre disponível** à altura do volume esperado; sem ele, não há garantia de enfileiramento nem de reprocessamento.
+- **Operação:** convém **acompanhar** saúde da aplicação, profundidade da fila e indisponibilidades do MOP (por exemplo via *health checks* e métricas), e tratar o modelo como **pelo-menos-uma-vez** — o identificador de correlação deve ser **único por intenção de negócio** para o lado receptor poder deduplicar, se necessário.
+
+```mermaid
+flowchart LR
+    A([Sua aplicação]) --> G[MOP Client]
+    G -->|MOP no ar| M[(MOP Server)]
+    G -.->|MOP fora| Q[(Fila de retry)]
+    Q -.->|replay| M
+```
+
+
 ---
 
 ## Versions
