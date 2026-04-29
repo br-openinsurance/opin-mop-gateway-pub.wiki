@@ -11,15 +11,6 @@ Notas de versão do **MOP Client**, no estilo do ecossistema MOP (New features, 
 - **Infraestrutura:** o **broker de mensagens** usado pela fila de retry tem de estar **sempre disponível** à altura do volume esperado; sem ele, não há garantia de enfileiramento nem de reprocessamento.
 - **Operação:** convém **acompanhar** saúde da aplicação, profundidade da fila e indisponibilidades do MOP (por exemplo via *health checks* e métricas), e tratar o modelo como **pelo-menos-uma-vez** — o identificador de correlação deve ser **único por intenção de negócio** para o lado receptor poder deduplicar, se necessário.
 
-```mermaid
-flowchart LR
-    A([Sua aplicação]) --> G[MOP Client]
-    G -->|MOP no ar| M[(MOP Server)]
-    G -.->|MOP fora| Q[(Fila de retry)]
-    Q -.->|replay| M
-```
-
-
 ---
 
 ## Versions
