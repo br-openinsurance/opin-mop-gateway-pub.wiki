@@ -1,6 +1,6 @@
 # Release Notes
 
-Notas de versão do ** MOP Client **, no estilo do ecossistema MOP (New features, Enhancements, Bug fixes).
+Notas de versão do **MOP Client**, no estilo do ecossistema MOP (New features, Enhancements, Bug fixes).
 
 *Última atualização do documento: 29 de abril de 2026.*
 
@@ -63,4 +63,4 @@ As secções seguintes detalham, por categoria, as capacidades incluídas neste 
 
 ---
 
-
+**Projeto:** [github.com/br-openinsurance-infra/opin-mop-gateway](https://github.com/br-openinsurance-infra/opin-mop-gateway)
