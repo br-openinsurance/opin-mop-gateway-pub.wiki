@@ -21,7 +21,7 @@ flowchart LR
 
 ---
 
-## Versions
+## Versões da aplicação
 
 - [1.0.0](#v1-0-0)
 
