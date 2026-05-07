@@ -2,7 +2,15 @@
 
 Notas de versão do **MOP Client**, no estilo do ecossistema MOP (New features, Enhancements, Bug fixes).
 
-*Última atualização do documento: 29 de abril de 2026.*
+*Última atualização do documento: 7 de maio de 2026.*
+
+```mermaid
+flowchart LR
+    A([Sua aplicação]) --> G[MOP Client]
+    G -->|MOP no ar| M[(MOP Server)]
+    G -.->|MOP fora| Q[(Fila de retry)]
+    Q -.->|replay| M
+```
 
 ### Em produção
 
@@ -35,6 +43,7 @@ As secções seguintes detalham, por categoria, as capacidades incluídas neste 
 
 - Endpoint **`POST /data`** (com `server.servlet.context-path` padrão **`/v1/anonymize`** → URL completa `POST /v1/anonymize/data`).
 - Fluxo único: validação de headers → parse JSON opcional → validação OpenAPI → busca de regras de anonimização no MOP → anonimização → assinatura JWS (quando habilitada) → envio ao **`/process`** do MOP.
+- **Bloqueio de múltiplos body**: uma única request deve conter **um único payload**; requisições com múltiplos body **não são aceitas**.
 
 #### Resiliência
 
@@ -46,10 +55,6 @@ As secções seguintes detalham, por categoria, as capacidades incluídas neste 
 
 - Fila **RabbitMQ** dedicada ao retry do cliente (`mop.client.retry.queue` e propriedades `mop.client.retry.*`).
 - **Replay agendado** que drena a fila quando o broker e o MOP voltam ao normal (`replay.enabled`, intervalos e lotes configuráveis por profile).
-
-#### Release notes
-
-- Documentação de versão em **`docs/release-notes.md`** e página estática **`release-notes.html`** (servida em `/v1/anonymize/release-notes.html`).
 
 ### Enhancements
 
@@ -63,10 +68,13 @@ As secções seguintes detalham, por categoria, as capacidades incluídas neste 
 
 - Especificação **`mop-gateway-api-specification.yml`** atualizada com respostas **`200`** (entrega síncrona) e **`202`** (aceite para entrega assíncrona), incluindo o schema **`AcceptedResponse`**.
 - **README** descreve o contrato 200 vs 202 e as variáveis obrigatórias / opcionais em linha com o projeto.
+- A funcionalidade de **múltiplos body** **não está mais disponível**.
 
 ### Bug fixes
 
-- Não reportados.
+- fix(chamado 19650) (2026-05-06): avoid PayloadSigner init when signing disabled
+  - Correction date: 2026-05-06
+  - When `MOP_PAYLOAD_SIGNING_ENABLED=false` and JWS vars are missing/blank, avoid instantiating `JwtPayloadSigner` (PEM/Base64 decode) during Spring startup by guarding `PayloadSigner` creation and validating signing requirements explicitly.
 
 ---
 
