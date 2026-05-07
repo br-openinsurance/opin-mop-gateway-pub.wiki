@@ -23,7 +23,28 @@ flowchart LR
 
 ## Versões da aplicação
 
+- [1.0.1](#v1-0-1)
 - [1.0.0](#v1-0-0)
+
+---
+
+<a id="v1-0-1"></a>
+
+## 1.0.1
+
+### New features
+
+- **Bloqueio de múltiplos body**: uma única request deve conter **um único payload**; requisições com múltiplos body **não são aceitas**.
+
+### Enhancements
+
+- A funcionalidade de **múltiplos body** **não está mais disponível**.
+
+### Bug fixes
+
+- fix(chamado 19650) (2026-05-07): avoid PayloadSigner init when signing disabled
+  - Data da correção: 2026-05-07
+  - When `MOP_PAYLOAD_SIGNING_ENABLED=false` and JWS variables are missing or blank (*variáveis ausentes/em branco*), prevent Spring startup failures (*falha na inicialização do Spring*) by skipping `JwtPayloadSigner` instantiation (PEM/Base64 decode) and enforcing signing prerequisites (*pré-requisitos de assinatura*) only when signing is enabled.
 
 ---
 
@@ -43,7 +64,6 @@ As secções seguintes detalham, por categoria, as capacidades incluídas neste 
 
 - Endpoint **`POST /data`** (com `server.servlet.context-path` padrão **`/v1/anonymize`** → URL completa `POST /v1/anonymize/data`).
 - Fluxo único: validação de headers → parse JSON opcional → validação OpenAPI → busca de regras de anonimização no MOP → anonimização → assinatura JWS (quando habilitada) → envio ao **`/process`** do MOP.
-- **Bloqueio de múltiplos body**: uma única request deve conter **um único payload**; requisições com múltiplos body **não são aceitas**.
 
 #### Resiliência
 
@@ -68,13 +88,10 @@ As secções seguintes detalham, por categoria, as capacidades incluídas neste 
 
 - Especificação **`mop-gateway-api-specification.yml`** atualizada com respostas **`200`** (entrega síncrona) e **`202`** (aceite para entrega assíncrona), incluindo o schema **`AcceptedResponse`**.
 - **README** descreve o contrato 200 vs 202 e as variáveis obrigatórias / opcionais em linha com o projeto.
-- A funcionalidade de **múltiplos body** **não está mais disponível**.
-
+ 
 ### Bug fixes
 
-- fix(chamado 19650) (2026-05-06): avoid PayloadSigner init when signing disabled
-  - Correction date: 2026-05-06
-  - When `MOP_PAYLOAD_SIGNING_ENABLED=false` and JWS vars are missing/blank, avoid instantiating `JwtPayloadSigner` (PEM/Base64 decode) during Spring startup by guarding `PayloadSigner` creation and validating signing requirements explicitly.
+- Não reportados.
 
 ---
 
