@@ -2,7 +2,7 @@
 
 Notas de versão do **MOP Client**, no estilo do ecossistema MOP (New features, Enhancements, Bug fixes).
 
-**Última atualização do documento: 7 de maio de 2026.**
+**Última atualização do documento: 21 de maio de 2026.**
 
 ```mermaid
 flowchart LR
