@@ -21,10 +21,32 @@ flowchart LR
 
 ---
 
+---
+
 ## Versões da release note
 
+- [1.0.2 (2026-05-19)](#v1-0-2)
 - [1.0.1 (2026-05-07)](#v1-0-1)
 - [1.0.0 (2026-04-29)](#v1-0-0)
+
+---
+
+<a id="v1-0-2"></a>
+
+## 1.0.2
+
+### New features
+
+- **Header opcional `traceOrigin`**: novo header HTTP para indicar a origem do evento de trace (ex.: `CLIENT`, `SERVER`). Quando informado, o valor é enviado ao servidor MOP no rastreio do evento e mantido nas tentativas de reenvio quando o MOP estiver indisponível.
+
+### Enhancements
+
+- **Headers opcionais de trace**: `step`, `dataEventoStep`, `traceOrigin` e `X-Mop-Reportid` permanecem **não obrigatórios** — a requisição segue normalmente se forem omitidos; o gateway preenche valores padrão quando necessário (etapa do fluxo, data do passo, identificador de relatório MOP).
+- **Documentação do contrato da API**: especificação OpenAPI, README e guia de cenários de QA atualizados com a lista de headers **obrigatórios** e **opcionais**, incluindo exemplos de requisição mínima e completa.
+
+### Bug fixes
+
+- Não reportados nesta versão.
 
 ---
 
