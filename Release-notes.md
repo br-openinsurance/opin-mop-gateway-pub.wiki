@@ -2,7 +2,7 @@
 
 Notas de versão do **MOP Client**, no estilo do ecossistema MOP (New features, Enhancements, Bug fixes).
 
-**Última atualização do documento: 21 de maio de 2026.**
+**Última atualização do documento: 02 de junho de 2026.**
 
 ```mermaid
 flowchart LR
@@ -24,13 +24,33 @@ flowchart LR
 ---
 
 ## Versões da release note
-
+- [1.0.3 (2026-06-02)](#v1-0-3)
 - [1.0.2 (2026-05-19)](#v1-0-2)
 - [1.0.1 (2026-05-07)](#v1-0-1)
 - [1.0.0 (2026-04-29)](#v1-0-0)
 
 ---
+---
 
+<a id="v1-0-3"></a>
+
+## 1.0.3
+
+### New features
+
+- **Nova versão disponibilizada para deploy**: esta release marca a disponibilização de uma nova versão do MOP Client para implantação nos ambientes dos participantes.
+- **Versão promovida para produção**: a versão foi incluída no ambiente de produção, ficando disponível para utilização operacional conforme o cronograma de implantação de cada participante.
+
+### Enhancements
+
+- **Atualização de versão**: consolidação das melhorias e correções entregues nas versões anteriores, mantendo alinhamento entre os ambientes homologados e o ambiente produtivo.
+- **Comunicação de disponibilidade**: documentação atualizada para refletir a nova versão disponibilizada e sua respectiva entrada em produção.
+
+### Bug fixes
+
+- Não reportados nesta versão.
+
+---
 <a id="v1-0-2"></a>
 
 ## 1.0.2
