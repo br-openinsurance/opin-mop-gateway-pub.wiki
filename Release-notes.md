@@ -40,6 +40,7 @@ flowchart LR
 
 - **Nova versão disponibilizada para deploy**: esta release marca a disponibilização de uma nova versão do MOP Client para implantação nos ambientes dos participantes.
 - **Versão promovida para produção**: a versão foi incluída no ambiente de produção, ficando disponível para utilização operacional conforme o cronograma de implantação de cada participante.
+- **URL de produção:** https://mop-server-entrypoint.opinbrasil.com.br/
 
 ### Enhancements
 
