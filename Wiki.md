@@ -1312,8 +1312,5 @@ Este wiki fornece uma visão detalhada do **MOP Client Gateway**, cobrindo desde
 - Documentação técnica do ecossistema OPIN
 
 ---
-
-**Última atualização**: Dezembro 2025
-
-**Confidencialidade**: Este documento contém informações técnicas sobre o MOP Client. Para informações sobre o ecossistema MOP completo, consulte a documentação oficial do Open Insurance Brasil.
-
+<img width="1057" height="502" alt="imagem11" src="https://github.com/user-attachments/assets/e8743192-68c8-4e90-af08-5e2929198020" />
+<img width="1073" height="324" alt="imagem (1)" src="https://github.com/user-attachments/assets/b4c62a62-8cc7-48d9-8c03-4fa736306941" />
