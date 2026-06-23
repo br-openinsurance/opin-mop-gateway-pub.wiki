@@ -1312,7 +1312,24 @@ Este wiki fornece uma visão detalhada do **MOP Client Gateway**, cobrindo desde
 - Documentação técnica do ecossistema OPIN
 
 ---
-Não foi identificada nenhuma vulnerabilidade de segurança relacionada a este cenário.
+## Análise de vulnerabilidades
 
 <img width="1057" height="502" alt="imagem11" src="https://github.com/user-attachments/assets/e8743192-68c8-4e90-af08-5e2929198020" />
 <img width="1073" height="324" alt="imagem (1)" src="https://github.com/user-attachments/assets/b4c62a62-8cc7-48d9-8c03-4fa736306941" />
+
+
+**Tenable — vulnerabilidades por severidade:**
+| Severidade | Quantidade |
+|---|---|
+| Critical | 0 |
+| High | 0 |
+| Medium | 0 |
+| Low | 0 |
+| Information | 0 |
+**Trivy — resumo:**
+| Alvo | Vulnerabilidades |
+|---|---|
+| Imagem `openinsurance-mop-gateway-pub:develop` (Alpine 3.23.4) | **0** |
+| `app/mop-client-gateway.jar` | **0** |
+> [!NOTE]
+> O resultado acima refere-se à **tag e digest específicos** da varredura. Cada nova build gera um digest diferente; consulte o relatório da sua tag em produção antes de auditorias formais.
