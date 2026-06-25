@@ -10,6 +10,7 @@ flowchart LR
     G -->|MOP no ar| M[(MOP Server)]
     G -.->|MOP fora| Q[(Fila de retry)]
     Q -.->|replay| M
+    Q -.->|limite de tentativas| D[(DLQ)]
 ```
 
 ### Em produção
@@ -18,12 +19,14 @@ flowchart LR
 - **MOP indisponível ou instável:** a API responde **`202`** e o pedido fica **retido para nova tentativa**; quando o ambiente normaliza, o reenvio ocorre **sem** a aplicação participante ter de repetir a chamada manualmente.
 - **Infraestrutura:** o **broker de mensagens** usado pela fila de retry tem de estar **sempre disponível** à altura do volume esperado; sem ele, não há garantia de enfileiramento nem de reprocessamento.
 - **Operação:** convém **acompanhar** saúde da aplicação, profundidade da fila e indisponibilidades do MOP (por exemplo via *health checks* e métricas), e tratar o modelo como **pelo-menos-uma-vez** — o identificador de correlação deve ser **único por intenção de negócio** para o lado receptor poder deduplicar, se necessário.
+- **DLQ:** após esgotar as tentativas de replay (`mop.client.retry.dlq.max-attempts`), o evento vai para a fila **`mop.client.retry.dlq`**; o **reprocessamento a partir da DLQ é responsabilidade do participante**.
 
 ---
 
 ---
 
 ## Versões da release note
+- [1.0.4 (2026-06-25)](#v1-0-4)
 - [1.0.3 (2026-06-02)](#v1-0-3)
 - [1.0.2 (2026-05-19)](#v1-0-2)
 - [1.0.1 (2026-05-07)](#v1-0-1)
@@ -32,6 +35,25 @@ flowchart LR
 ---
 ---
 
+<a id="v1-0-4"></a>
+
+## 1.0.4
+
+### New features
+
+- **Validações reportadas às participantes (MOP Client)**: o gateway passa a devolver, na resposta HTTP de sucesso (`200`), o campo **`validations[]`** com o resultado das checagens OpenAPI (e demais validações do fluxo), permitindo que a aplicação participante **analise advertências e inconsistências** sem depender apenas de logs internos.
+- **Fila de DLQ (Dead-Letter Queue)**: quando um evento na fila de retry (`mop.client.retry.queue`) **excede o número máximo de tentativas** configurado (`mop.client.retry.dlq.max-attempts`, padrão **5**), o MOP Client **encaminha automaticamente** o payload para a fila **`mop.client.retry.dlq`**, com metadados de rastreio (`correlationId`, `dlqReason`, `lastFailureDetail`, contador de tentativas). O **consumo e reenvio** a partir da DLQ ficam sob responsabilidade do **participante**.
+
+### Enhancements
+
+- **`clientSSId` opcional**: o header `clientSSId` deixa de ser obrigatório no contrato do gateway. Esse identificador **só se aplica às fases 2 e 3** do Open Insurance; integrações que não operam nessas fases podem omitir o header. Quando ausente, a resposta HTTP utiliza `origin` como fallback e o trace interno segue o processamento normalmente.
+- **Documentação**: EGE de entrada HTTP, cenários de QA e `docs/REPROCESSAMENTO.md` atualizados com DLQ e contrato de headers.
+
+### Bug fixes
+
+- Não reportados nesta versão.
+
+---
 <a id="v1-0-3"></a>
 
 ## 1.0.3
