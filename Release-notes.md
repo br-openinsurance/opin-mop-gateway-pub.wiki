@@ -47,7 +47,6 @@ flowchart LR
 ### Enhancements
 
 - **`clientSSId` opcional**: o header `clientSSId` deixa de ser obrigatório no contrato do gateway. Esse identificador **só se aplica às fases 2 e 3** do Open Insurance; integrações que não operam nessas fases podem omitir o header. Quando ausente, a resposta HTTP utiliza `origin` como fallback e o trace interno segue o processamento normalmente.
-- **Documentação**: EGE de entrada HTTP, cenários de QA e `docs/REPROCESSAMENTO.md` atualizados com DLQ e contrato de headers.
 
 ### Bug fixes
 
