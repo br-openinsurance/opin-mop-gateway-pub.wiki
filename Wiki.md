@@ -15,7 +15,8 @@ Visão técnica do **MOP Client** no estado atual do repositório: uma aplicaç�
 9. [Monitoramento](#monitoramento)
 10. [Desenvolvimento](#desenvolvimento)
 11. [Solução de problemas](#solução-de-problemas)
-12. [Referências](#referências)
+12. [Varreduras de vulnerabilidade](#varreduras-de-vulnerabilidade)
+13. [Referências](#referências)
 
 ---
 
@@ -137,12 +138,42 @@ mvn clean package
 
 ---
 
+## Varreduras de vulnerabilidade
+
+Relatórios e evidências em [`docs/vulnerabilities/`](docs/vulnerabilities/). Screenshots em [`docs/images/`](docs/images/).
+
+### Escopo de tratamento (severidade)
+
+Somente vulnerabilidades classificadas como **Critical**, **High** ou **Medium** entram no escopo de **remediação obrigatória** (acompanhamento, priorização e correção). Níveis **Low**, **Info** e demais podem constar nos relatórios, mas **não exigem** ticket de remediação nem bloqueio de release.
+
+| Severidade | Tratada |
+|------------|:-------:|
+| Critical | Sim |
+| High | Sim |
+| Medium | Sim |
+| Low | Não |
+| Info / outros | Não |
+
+Detalhes: [`docs/vulnerabilities/README.md`](docs/vulnerabilities/README.md#escopo-de-remediação-severidade).
+
+> **Último export Tenable (2026-06-26):** achados reportados são **Low** (ex.: Spring `spring-webmvc` 6.2.11) — fora do escopo de remediação acima.
+
+| Ferramenta | Data da execução | Artefatos | Resumo |
+|------------|------------------|-----------|--------|
+| **Trivy** (imagem container) | **2026-04-27** | [`docs/images/trivy-scan-2026-04-27.png`](docs/images/trivy-scan-2026-04-27.png) | Alpine 3.23.5 e `mop-client-gateway.jar`: 0 vulnerabilidades |
+| **Trivy** (export texto) | — | [`docs/vulnerabilities/trivy.txt`](docs/vulnerabilities/trivy.txt) | Mesmo escopo (container + JAR); 0 findings no relatório exportado |
+| **Tenable** (SCA) | **2026-06-26** 11:01 | [`Vulnerabilities_All_2026-06-26-11_01.csv`](docs/vulnerabilities/Vulnerabilities_All_2026-06-26-11_01.csv) · [`Software_Filtered_2026-06-26-11_01.csv`](docs/vulnerabilities/Software_Filtered_2026-06-26-11_01.csv) | Achados em dependências (ex.: Spring `spring-webmvc` 6.2.11); ver CSV para severidade e fix version |
+| **Tenable** (screenshot) | **2026-04-27** | [`docs/images/tenable-scan-2026-04-27.png`](docs/images/tenable-scan-2026-04-27.png) | Evidência visual da varredura |
+
+---
+
 ## Referências
 
 - [README.md](README.md)
 - [docs/INSTALACAO.md](docs/INSTALACAO.md) · [Helm (guia oficial)](https://github.com/br-openinsurance/opin-mop-gateway-pub/blob/feat/mop-client-install/docs/INSTALA_MOP_CLIENT.md)
 - [docs/VARIAVEIS_DE_AMBIENTE.md](docs/VARIAVEIS_DE_AMBIENTE.md)
 - [docs/REPROCESSAMENTO.md](docs/REPROCESSAMENTO.md)
+- [docs/vulnerabilities/](docs/vulnerabilities/) — artefatos de varredura (Trivy, Tenable)
 - [Open Insurance Brasil](https://www.gov.br/susep/pt-br/assuntos/open-insurance)
 
 **Última revisão:** alinhada ao serviço unificado com fila de retry e circuitos HTTP.
