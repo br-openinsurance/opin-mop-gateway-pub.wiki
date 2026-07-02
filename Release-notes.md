@@ -2,7 +2,7 @@
 
 Notas de versão do **MOP Client**, no estilo do ecossistema MOP (New features, Enhancements, Bug fixes).
 
-**Última atualização do documento: 02 de junho de 2026.**
+**Última atualização do documento: 3 de julho de 2026.**
 
 ```mermaid
 flowchart LR
@@ -13,20 +13,11 @@ flowchart LR
     Q -.->|limite de tentativas| D[(DLQ)]
 ```
 
-### Em produção
-
-- **MOP disponível:** o pedido é concluído na hora e a API responde **`200`** — o rastreio segue para o servidor MOP como esperado pela regulação.
-- **MOP indisponível ou instável:** a API responde **`202`** e o pedido fica **retido para nova tentativa**; quando o ambiente normaliza, o reenvio ocorre **sem** a aplicação participante ter de repetir a chamada manualmente.
-- **Infraestrutura:** o **broker de mensagens** usado pela fila de retry tem de estar **sempre disponível** à altura do volume esperado; sem ele, não há garantia de enfileiramento nem de reprocessamento.
-- **Operação:** convém **acompanhar** saúde da aplicação, profundidade da fila e indisponibilidades do MOP (por exemplo via *health checks* e métricas), e tratar o modelo como **pelo-menos-uma-vez** — o identificador de correlação deve ser **único por intenção de negócio** para o lado receptor poder deduplicar, se necessário.
-- **DLQ:** após esgotar as tentativas de replay (`mop.client.retry.dlq.max-attempts`), o evento vai para a fila **`mop.client.retry.dlq`**; o **reprocessamento a partir da DLQ é responsabilidade do participante**.
-
----
-
 ---
 
 ## Versões da release note
-- [1.0.4 (2026-06-25)](#v1-0-4)
+- [1.0.5 (2026-07-03)](#v1-0-5)
+- [1.0.4 (2026-06-02)](#v1-0-4)
 - [1.0.3 (2026-06-02)](#v1-0-3)
 - [1.0.2 (2026-05-19)](#v1-0-2)
 - [1.0.1 (2026-05-07)](#v1-0-1)
@@ -35,22 +26,120 @@ flowchart LR
 ---
 ---
 
+<a id="v1-0-5"></a>
+
+## 1.0.5
+
+Promoção da branch **`main`** para o ambiente de **produção**, consolidando a versão de release **1.0.5** do MOP Client Gateway para os participantes do Open Insurance (03/07/2026).
+
+### Infraestrutura e segurança
+
+- **Scan Trivy (Aqua Security / `tenable/trivy`)**: imagens de container republicadas após varredura de vulnerabilidades (**Critical** e **High**) sem achados pendentes na imagem de release. A base e as camadas da imagem GHCR foram atualizadas para refletir o estado saneado do scan.
+
+### Promoção para produção
+
+- **Branch `main` → produção**: artefato Docker de release disponível para deploy nos ambientes produtivos dos participantes, alinhado ao cronograma de implantação de cada instituição.
+- **URL de produção (MOP Server):** https://mop-server-entrypoint.opinbrasil.com.br/
+
+### Guia para participantes — objeto `validations` na resposta HTTP
+
+Em toda resposta de sucesso do gateway (**`200`** ou **`202`**), o corpo inclui o objeto **`validations`**, com três campos:
+
+| Campo | Significado |
+|-------|-------------|
+| `status` | Resultado agregado: `SUCCESS`, `WARNING` ou `ERROR` |
+| `total` | Quantidade de itens em `pending` |
+| `pending` | Lista de achados de validação OpenAPI (e demais checagens do fluxo) |
+
+**Objetivo:** permitir que a **aplicação participante** saiba, **na própria resposta da API**, se o payload enviado está aderente à spec Open Insurance da operação — **sem depender apenas de logs internos do gateway**.
+
+Pontos importantes:
+
+- **`validations.status: ERROR` não bloqueia o envio ao MOP** quando a requisição foi aceita (`200`/`202`). O gateway **reporta** inconsistências para análise da participante; a decisão de corrigir ou prosseguir fica do lado de quem integra.
+- Cada item em `pending` traz `violation`, `code`, `severity` e `attribute` (localização do problema no body).
+- `status: SUCCESS` com `total: 0` indica que nenhuma inconsistência foi encontrada na validação OpenAPI para a combinação de headers e body informados.
+
+Exemplo:
+
+```json
+"validations": {
+  "status": "ERROR",
+  "total": 1,
+  "pending": [
+    {
+      "violation": "Field 'data' is required.",
+      "code": "1026",
+      "severity": "ERROR",
+      "attribute": "body"
+    }
+  ]
+}
+```
+
+### Guia para participantes — headers `origin`, `httpType` e `statusCode`
+
+Estes três headers definem **qual mensagem HTTP original** da API Open Insurance está a ser reportada e, portanto, **qual schema OpenAPI** o gateway usa para validar o body JSON.
+
+| Header | Valores | Função |
+|--------|---------|--------|
+| **`origin`** | `client` ou `server` (case-insensitive; equivalente a CLIENT / SERVER) | Quem originou o evento no fluxo MOP: **receptora** (`client`) ou **transmissora** (`server`) |
+| **`httpType`** | `Request` ou `Response` | Se o body reportado é o da **requisição** ou da **resposta** HTTP original |
+| **`statusCode`** | Código HTTP 100–599 | **Obrigatório** quando `httpType=Response`. Deve ser o status **real da API Open Insurance** (ex.: `201` no POST consents v3), não o status da resposta do gateway |
+
+#### Combinações aceitas (únicas)
+
+| `origin` | `httpType` | `statusCode` | O que é validado | Quem tipicamente envia |
+|----------|------------|--------------|------------------|------------------------|
+| `client` | `Request` | opcional | **requestBody** de `path` + `operation` | Receptora reportando o que **enviou** à transmissora |
+| `server` | `Response` | **obrigatório** | **response body** do status na spec | Transmissora reportando o que **respondeu** à receptora |
+
+**Combinações rejeitadas (HTTP 400):** `client`+`Response`, `server`+`Request`, `server`+`Response` **sem** `statusCode`, ou qualquer valor inválido nos headers.
+
+**Exemplo — request (receptora cria consentimento):**
+
+```http
+origin: client
+httpType: Request
+path: /open-insurance/consents/v3/consents
+operation: POST
+```
+
+**Exemplo — response (transmissora confirma criação):**
+
+```http
+origin: server
+httpType: Response
+statusCode: 201
+path: /open-insurance/consents/v3/consents
+operation: POST
+```
+
+> **Atenção:** no POST consents v3, o sucesso na spec é **`201`**, não `200`. Com `statusCode: 200` e body de sucesso (`data`, `links`), a validação tende a falhar pedindo o schema de erro (`errors`).
+
+**Documentação completa (tabelas, exemplos e troubleshooting):** [`PATH_MOP_HEADER.md`](PATH_MOP_HEADER.md) · cenários de teste: [`CENARIOS_TESTE_QA.md`](CENARIOS_TESTE_QA.md)
+
+---
 <a id="v1-0-4"></a>
 
 ## 1.0.4
 
 ### New features
 
-- **Validações reportadas às participantes (MOP Client)**: o gateway passa a devolver, na resposta HTTP de sucesso (`200`), o campo **`validations[]`** com o resultado das checagens OpenAPI (e demais validações do fluxo), permitindo que a aplicação participante **analise advertências e inconsistências** sem depender apenas de logs internos.
+- **Validações reportadas às participantes (MOP Client)**: o gateway passa a devolver, na resposta HTTP de sucesso (`200` ou `202`), o objeto **`validations`** com `status`, `total` e `pending`, resultado das checagens OpenAPI (e demais validações do fluxo), permitindo que a aplicação participante **analise advertências e inconsistências** sem depender apenas de logs internos.
 - **Fila de DLQ (Dead-Letter Queue)**: quando um evento na fila de retry (`mop.client.retry.queue`) **excede o número máximo de tentativas** configurado (`mop.client.retry.dlq.max-attempts`, padrão **5**), o MOP Client **encaminha automaticamente** o payload para a fila **`mop.client.retry.dlq`**, com metadados de rastreio (`correlationId`, `dlqReason`, `lastFailureDetail`, contador de tentativas). O **consumo e reenvio** a partir da DLQ ficam sob responsabilidade do **participante**.
 
 ### Enhancements
 
 - **`clientSSId` opcional**: o header `clientSSId` deixa de ser obrigatório no contrato do gateway. Esse identificador **só se aplica às fases 2 e 3** do Open Insurance; integrações que não operam nessas fases podem omitir o header. Quando ausente, a resposta HTTP utiliza `origin` como fallback e o trace interno segue o processamento normalmente.
+- **Acoplamento `origin` / `httpType` / `statusCode`**: apenas `client`+`Request` (valida requestBody) ou `server`+`Response`+`statusCode` (valida response body da spec). Combinações inconsistentes retornam HTTP 400.
+- **`request.header` na resposta**: eco dos headers HTTP recebidos no objeto `request` das respostas 200/202.
+- **Pré-carga de specs OpenAPI no startup**: log `[OPENAPI]` e verificação da rota consents v3 no boot.
+- **Documentação**: README, `PATH_MOP_HEADER.md`, cenários QA e especificação do gateway alinhados ao contrato `origin`/`httpType`/`statusCode` e ao path MOP completo.
 
 ### Bug fixes
 
-- Não reportados nesta versão.
+- **Validação OpenAPI com path relativo**: corrigida falha em que o validador openapi4j recebia apenas o segmento da operação (ex.: `/consents`) em vez do path MOP completo (`/open-insurance/consents/v3/consents`), gerando `Operation path not found` com headers corretos.
+- **Header `path` incompleto**: rejeição explícita (HTTP 400) quando o path não normaliza para `/open-insurance/...`.
 
 ---
 <a id="v1-0-3"></a>
@@ -83,7 +172,7 @@ flowchart LR
 
 ### Enhancements
 
-- **Headers opcionais de trace**: `step`, `dataEventoStep`, `traceOrigin` e `X-Mop-Reportid` permanecem **não obrigatórios** — a requisição segue normalmente se forem omitidos; o gateway preenche valores padrão quando necessário (etapa do fluxo, data do passo, identificador de relatório MOP).
+- **Headers opcionais de trace**: `traceOrigin` e `X-Mop-Reportid` permanecem **não obrigatórios** — a requisição segue normalmente se forem omitidos; o gateway preenche valores padrão quando necessário (etapa do fluxo e data do passo derivados internamente no `MessageDTO`, identificador de relatório MOP).
 - **Documentação do contrato da API**: especificação OpenAPI, README e guia de cenários de QA atualizados com a lista de headers **obrigatórios** e **opcionais**, incluindo exemplos de requisição mínima e completa.
 
 ### Bug fixes
