@@ -61,7 +61,7 @@ flowchart LR
 - **Acoplamento `origin` / `httpType` / `statusCode`**: apenas `client`+`Request` (valida requestBody) ou `server`+`Response`+`statusCode` (valida response body da spec). Combinações inconsistentes retornam HTTP 400.
 - **`request.header` na resposta**: eco dos headers HTTP recebidos no objeto `request` das respostas 200/202.
 - **Pré-carga de specs OpenAPI no startup**: log `[OPENAPI]` e verificação da rota consents v3 no boot.
-- **Documentação**: README, [`PATH_MOP_HEADER.md`](https://github.com/br-openinsurance/opin-mop-gateway-pub/blob/main/docs/PATH_MOP_HEADER.md), [`CENARIOS_TESTE_QA.md`](https://github.com/br-openinsurance/opin-mop-gateway-pub/blob/main/docs/CENARIOS_TESTE_QA.md) e especificação do gateway alinhados ao contrato `origin`/`httpType`/`statusCode` e ao path MOP completo.
+- **Documentação**: README, [`PATH_MOP_HEADER.md`](https://github.com/br-openinsurance/opin-mop-gateway-pub/blob/main/docs/PATH_MOP_HEADER.md), [`CENARIOS_TESTE_QA.md`](https://github.com/br-openinsurance/opin-mop-gateway-pub/blob/develop/docs/CENARIOS_TESTE_QA.md) e especificação do gateway alinhados ao contrato `origin`/`httpType`/`statusCode` e ao path MOP completo.
 
 ### Bug fixes
 
