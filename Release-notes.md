@@ -32,14 +32,14 @@ flowchart LR
 
 ### New features
 
-- **Promoção da branch de produção (`main`)**: a release **1.0.5** consolida o que está na branch **`main`** — linha oficial de produção do repositório, distinta da **`develop`** (homologação/sandbox). O pipeline publica a imagem Docker no GHCR com tag **`main`** (e `main-<sha>`), pronta para deploy nos ambientes produtivos dos participantes.
+- **Promoção da branch (`main`)**: a release **1.0.5** consiste, essencialmente, na organização do código para a tag adequada. **Não há alteração funcional no gateway**: o que já estava validado na branch **`main`** — linha oficial de produção do repositório, distinta da **`develop`** (homologação/sandbox) — passa a ser publicado com o versionamento correto. O pipeline publica a imagem Docker no **GHCR** com a tag **`main`** (e `main-<sha>`), devidamente identificada e pronta para deploy nos ambientes produtivos dos participantes (03/07/2026).
 - **URL de produção (MOP Server):** https://mop-server-entrypoint.opinbrasil.com.br/
 
 ### Enhancements
 
 - **Scan Trivy (Aqua Security / `tenable/trivy`)**: imagens de container republicadas após varredura de vulnerabilidades (**Critical** e **High**) sem achados pendentes na imagem de release. Escopo de severidade, relatórios e evidências: [Wiki técnico — Varreduras de vulnerabilidade](https://github.com/br-openinsurance/opin-mop-gateway-pub/wiki/Wiki#varreduras-de-vulnerabilidade).
 - **Guia `validations` na resposta HTTP**: documentação do objeto **`validations`** (`status`, `total`, `pending`) devolvido em **`200`**/`202`, para a participante analisar aderência à spec Open Insurance na própria resposta — **`validations.status: ERROR` não bloqueia** o envio ao MOP quando a requisição foi aceita.
-- **Guia dos headers `origin`, `httpType` e `statusCode`**: documentação das combinações aceitas — `client`+`Request` (valida **requestBody**) e `server`+`Response`+`statusCode` (valida **response body**; ex.: POST consents v3 sucesso = **`201`**). Combinações inconsistentes → HTTP **400**. Detalhes: [`PATH_MOP_HEADER.md`](https://github.com/br-openinsurance/opin-mop-gateway-pub/blob/develop/docs/PATH_MOP_HEADER.md) · cenários de teste: [`CENARIOS_TESTE_QA.md`](https://github.com/br-openinsurance/opin-mop-gateway-pub/blob/develop/docs/CENARIOS_TESTE_QA.md).
+- **Guia dos headers `origin`, `httpType` e `statusCode`**: documentação das combinações aceitas — `client`+`Request` (valida **requestBody**) e `server`+`Response`+`statusCode` (valida **response body**; ex.: POST consents v3 sucesso = **`201`**). Combinações inconsistentes → HTTP **400**. Detalhes: [`PATH_MOP_HEADER.md`](https://github.com/br-openinsurance/opin-mop-gateway-pub/blob/main/docs/PATH_MOP_HEADER.md) · cenários de teste: [`CENARIOS_TESTE_QA.md`](https://github.com/br-openinsurance/opin-mop-gateway-pub/blob/main/docs/CENARIOS_TESTE_QA.md).
 
 ### Bug fixes
 
@@ -61,7 +61,7 @@ flowchart LR
 - **Acoplamento `origin` / `httpType` / `statusCode`**: apenas `client`+`Request` (valida requestBody) ou `server`+`Response`+`statusCode` (valida response body da spec). Combinações inconsistentes retornam HTTP 400.
 - **`request.header` na resposta**: eco dos headers HTTP recebidos no objeto `request` das respostas 200/202.
 - **Pré-carga de specs OpenAPI no startup**: log `[OPENAPI]` e verificação da rota consents v3 no boot.
-- **Documentação**: README, [`PATH_MOP_HEADER.md`](https://github.com/br-openinsurance/opin-mop-gateway-pub/blob/main/docs/PATH_MOP_HEADER.md), [`CENARIOS_TESTE_QA.md`](https://github.com/br-openinsurance/opin-mop-gateway-pub/blob/develop/docs/CENARIOS_TESTE_QA.md) e especificação do gateway alinhados ao contrato `origin`/`httpType`/`statusCode` e ao path MOP completo.
+- **Documentação**: README, [`PATH_MOP_HEADER.md`](https://github.com/br-openinsurance/opin-mop-gateway-pub/blob/main/docs/PATH_MOP_HEADER.md), [`CENARIOS_TESTE_QA.md`](https://github.com/br-openinsurance/opin-mop-gateway-pub/blob/main/docs/CENARIOS_TESTE_QA.md) e especificação do gateway alinhados ao contrato `origin`/`httpType`/`statusCode` e ao path MOP completo.
 
 ### Bug fixes
 
