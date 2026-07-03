@@ -32,7 +32,7 @@ flowchart LR
 
 ### New features
 
-- **Promoção da branch (`main`)**: a release **1.0.5** consiste, essencialmente, na organização do código para a tag adequada. **Não há alteração funcional no gateway**: o que já estava validado na branch **`main`** — linha oficial de produção do repositório, distinta da **`develop`** (homologação/sandbox) — passa a ser publicado com o versionamento correto. O pipeline publica a imagem Docker no **GHCR** com a tag **`main`** (e `main-<sha>`), devidamente identificada e pronta para deploy nos ambientes produtivos dos participantes (03/07/2026).
+- **Promoção da branch (`main`)**: a release **1.0.5** consiste, essencialmente, na organização do código para a tag adequada. **Não há alteração funcional no gateway**: o que já estava validado na branch **`main`** — linha oficial de produção do repositório, distinta da **`develop`** (homologação/sandbox) — passa a ser publicado com o versionamento correto. O pipeline publica a imagem Docker no **GHCR** com a tag **`main`** (e `main-<sha>`), devidamente identificada e pronta para deploy nos ambientes produtivos dos participantes.
 - **URL de produção (MOP Server):** https://mop-server-entrypoint.opinbrasil.com.br/
 
 ### Enhancements
