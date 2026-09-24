@@ -2,7 +2,7 @@
 
 Notas de versão do **MOP Client**, no estilo do ecossistema MOP (New features, Enhancements, Bug fixes).
 
-**Última atualização do documento: 18 de setembro de 2026.**
+**Última atualização do documento: 24 de setembro de 2026.**
 
 > [!NOTE]
 > **Versão estável de produção:** a branch **`main`** publica releases versionadas no GHCR — linha oficial para ambientes produtivos. **A versão mais recente em produção é sempre identificada por tag semver** (ex.: **`v1.0.7`**), e não pelo nome da branch. A branch **`develop`** permanece agora somente dedicada a homologação/sandbox (tag `develop`).
@@ -23,7 +23,7 @@ flowchart LR
 ---
 
 ## Versões da release note
-- [1.0.7 (2026-09-18)](#v1-0-7)
+- [1.0.7 (2026-09-24)](#v1-0-7)
 - [1.0.6 (2026-07-10)](#v1-0-6)
 - [1.0.5 (2026-07-03)](#v1-0-5)
 - [1.0.4 (2026-06-02)](#v1-0-4)
@@ -46,6 +46,18 @@ flowchart LR
   - O gateway confere se o evento está completo e coerente com a etapa informada, aceita o envio e encaminha a métrica ao ambiente central.
   - **HTTP 202** quando o evento é aceito; **400** quando o conteúdo está inválido; **502** quando não foi possível entregar a métrica.
 - **Health no context-path `/v1`:** `GET /v1/actuator/health` (não usar `/v1/anonymize/actuator/health` neste contrato de deploy).
+- **Norma de `origin` e `httpType`:** a mesma transação Open Insurance é reportada em até **quatro eventos**. `origin` identifica quem reporta (`client` = receptora, `server` = transmissora). `httpType` identifica se o JSON é o pedido ou a resposta. Os quatro eventos usam o **mesmo** `X-Correlation-Id`, `path` e `operation`. A validação do JSON segue **somente** o `httpType` — o gateway não altera esses headers.
+
+  | `origin` | `httpType` | `statusCode` | Schema validado | Quem reporta |
+  |---|---|---|---|---|
+  | `client` | `Request` | opcional | pedido (`requestBody`) | Receptora **enviou** |
+  | `server` | `Request` | opcional | pedido (`requestBody`) | Transmissora **recebeu** |
+  | `server` | `Response` | **obrigatório** | resposta do status | Transmissora **enviou** |
+  | `client` | `Response` | **obrigatório** | resposta do status | Receptora **recebeu** |
+
+  - `httpType=Response` sem `statusCode` → **HTTP 400**.
+  - Exemplo normativo: `POST /open-insurance/consents/v3/consents` — pedido `CreateConsent`; resposta **201** `ResponseConsent`.
+  - Collection: [`docs/collections-apresentacao/07-origin-httptype-quatro-combinacoes.postman_collection.json`](collections-apresentacao/07-origin-httptype-quatro-combinacoes.postman_collection.json).
 
 ### Enhancements
 
