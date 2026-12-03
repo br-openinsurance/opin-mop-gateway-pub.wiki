@@ -2,13 +2,13 @@
 
 Notas de versão do **MOP Client**, no estilo do ecossistema MOP (New features, Enhancements, Bug fixes).
 
-**Última atualização do documento: 29 de outubro de 2026.**
+**Última atualização do documento: 27 de novembro de 2026.**
 
 > [!NOTE]
-> **Versão estável de produção:** a branch **`main`** publica releases versionadas no GHCR — linha oficial para ambientes produtivos. **A versão mais recente em produção é sempre identificada por tag semver** (ex.: **`v1.0.9`**), e não pelo nome da branch. A branch **`develop`** permanece agora somente dedicada a homologação/sandbox (tag `develop`).
+> **Versão estável de produção:** a branch **`main`** publica releases versionadas no GHCR — linha oficial para ambientes produtivos. **A versão mais recente em produção é sempre identificada por tag semver** (ex.: **`v2.0.0`**), e não pelo nome da branch. A branch **`develop`** permanece agora somente dedicada a homologação/sandbox (tag `develop`).
 >
 > ```bash
-> docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v1.0.9
+> docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v2.0.0
 > ```
 
 ```mermaid
@@ -23,6 +23,7 @@ flowchart LR
 ---
 
 ## Versões da release note
+- [2.0.0 (2026-12-04)](#v2-0-0)
 - [1.0.9 (2026-10-29)](#v1-0-9)
 - [1.0.8 (2026-10-15)](#v1-0-8)
 - [1.0.7 (2026-09-24)](#v1-0-7)
@@ -37,15 +38,56 @@ flowchart LR
 ---
 ---
 
+<a id="v2-0-0"></a>
+
+## 2.0.0
+
+Imagem oficial: **`v2.0.0`**. Metadados do JAR: `mop.gateway.metadata.version=2.0.0` (`pom.xml` / `gateway-version.properties`). A tag **1.0.10** em mirrors (JFrog etc.) **não é release oficial** — não usar em produção.
+
+### Bug fixes
+
+- **`consent_id` na imagem 1.0.9:** a tag `1.0.9` publicada exigia o identificador em **todo** `POST /anonymize/data` e respondia HTTP **400** (`Header 'consentId' is required…`), inclusive em Fase 1, Request e 4xx/5xx. A **2.0.0** aplica a tabela abaixo: header HTTP **`consent_id`**; ausência só bloqueia quando a regra da fase exige.
+
+### New features
+
+- **Headers de rastreio `consent_id` e `eventTimestamp`:** o `POST /v1/anonymize/data` documenta e valida, de forma explícita por fase, os headers `consent_id` e `eventTimestamp`. Não se aplicam ao funil (`POST /v1/data-funil-consents`).
+
+#### Obrigatoriedade por fase (`POST /v1/anonymize/data`)
+
+| Header | Fase 1 — Dados Abertos (`channels`, `products-services`, …) | Fases 2 e 3 — transacional (`consents`, `customers`, `insurance-*`, `quote-*`, …) |
+|--------|--------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| **`eventTimestamp`** | **Obrigatório em todo evento** (Request e Response, qualquer `statusCode`). Formato `YYYY-MM-DDTHHhmm:ss` (ex.: `2026-11-03T15h42:33`). Ecoado em `request.header.eventTimestamp` e `trace.eventTimestamp` e enviado à PCM **sem** substituir pela hora de recebimento. Ausência ou formato inválido → **HTTP 400**; o evento **não** segue ao MOP. | **Obrigatório em todo evento** (mesma regra da Fase 1). |
+| **`consent_id`** | **Opcional.** Não há consentimento nessas APIs: **omitir** o header. Não existe URN padrão/sentinela. Se for enviado, deve ser URN RFC8141 (max. 256); formato inválido → **HTTP 400**. | **Obrigatório** em `httpType=Response` com `statusCode` **200–299** (exceto webhooks `products-services` / `dynamic-fields`). Ausência → **HTTP 400**. **Opcional** em `httpType=Request` (ex.: POST de criação de consentimento, quando o URN ainda não existe) e em Response **4xx/5xx**. Se enviado, URN RFC8141; formato inválido → **HTTP 400**. |
+| **`clientSSId`** | **Opcional.** | **Obrigatório** em todo evento (Request e Response). Ausência → **HTTP 400**. Vai para `trace.clientSSId`. |
+| **`serverASId`** | **Opcional.** | **Obrigatório** em todo evento (Request e Response). Ausência → **HTTP 400**. Vai para `trace.serverASId`. Sem este header o MOP Server rejeita APIs como `insurance-auto`. |
+
+### Enhancements
+
+- **ReDoc:** `GET {context-path}/docs` renderiza as specs YAML do rastreio e do funil (`?spec=funil`). Spec do gateway em `info.version: 2.0.0`. Guia: [`REDOC.md`](REDOC.md).
+- **Funil — variável de destino:** `MOP_CONSENT_FUNNEL_METRICS_URL` é **obrigatória** para o `POST /data-funil-consents`. Sem ela o health pode subir e o POST do funil retorna **HTTP 500**. Sandbox: `https://mop-server-entrypoint-sandbox.opinbrasil.com.br/metrics`.
+- **Documentação alinhada à regra vigente:** README, wiki, [`PATH_MOP_HEADER.md`](PATH_MOP_HEADER.md), [`CENARIOS_TESTE_QA.md`](CENARIOS_TESTE_QA.md), [`ALERTA_HEADERS_README.md`](ALERTA_HEADERS_README.md) e [`DOCUMENTACAO.md`](DOCUMENTACAO.md) descrevem a mesma obrigatoriedade por fase (incluindo o exemplo de Fase 1 sem `consent_id` e com `eventTimestamp`). Header de rastreio padronizado em **`consent_id`**.
+- **Inventário de endpoints Open Insurance:** [`ENDPOINTS_OPEN_INSURANCE_FASES_1_2_3.txt`](ENDPOINTS_OPEN_INSURANCE_FASES_1_2_3.txt) lista as operações das Fases 1, 2 e 3 nas versões **v1 / v2 / v3** do path, para cobertura de testes e do header `path`.
+
+```bash
+docker pull ghcr.io/br-openinsurance/opin-mop-gateway-pub/open-insurance-mop-gateway:v2.0.0
+```
+
+Evidências: [`docs/PATH_MOP_HEADER.md`](PATH_MOP_HEADER.md) · [`docs/CENARIOS_TESTE_QA.md`](CENARIOS_TESTE_QA.md) · [`docs/ALERTA_HEADERS_README.md`](ALERTA_HEADERS_README.md) · [`docs/ENDPOINTS_OPEN_INSURANCE_FASES_1_2_3.txt`](ENDPOINTS_OPEN_INSURANCE_FASES_1_2_3.txt).
+
+---
 <a id="v1-0-9"></a>
 
 ## 1.0.9
 
+### Bug fixes
+
+- **CVE-2026-94103 (JDK 17.0.20):** a imagem Docker e a CI deixam de usar o Java **17.0.20** (impactado). Runtime passa a **Eclipse Temurin 17.0.21+9** (`eclipse-temurin:17.0.21_9-jre-alpine-3.24`); o workflow de build usa Temurin **17.0.21**. Participantes devem atualizar a imagem **1.0.9** (ou o JDK 17.0.21+ no host, se não usarem o container). Detalhes: [`docs/vulnerabilities/CVE-2026-94103.md`](vulnerabilities/CVE-2026-94103.md).
+- **Funil — Cotação e Contratação (`additionalInfo`):** o `POST /v1/data-funil-consents` aceita as chaves PCM `quoteID` e `status` (`ACPT`/`RJCT`) em `additionalInfo`.
+
 ### New features
 
-- **Obrigatoriedade de `consentId` / `consent_id` (rastreio MOP Client):** no `POST /v1/anonymize/data`, o gateway passa a exigir o identificador de consentimento nos eventos das APIs transacionais de **fases 2 e 3**, somente em **Server Response** e **Client Response** com `statusCode` entre **200 e 299**. Ausência, nulo ou vazio gera inconsistência `MISSING_CONSENT_ID` em `validations` (e log vinculado à participante/evento), **sem bloquear** o encaminhamento ao MOP.
-  - **Não se aplica** ao **funil de consentimentos** (`POST /v1/data-funil-consents`), a Client Request / Server Request, a respostas fora de 2xx ou sem `statusCode`, a fase 1, nem aos webhooks cujo path inicia com `/open-insurance/webhook/v1/products-services/` ou `/open-insurance/webhook/v1/dynamic-fields/` **e** termina com `/capitalization-title` ou `/damage-and-person`.
-  - O valor é aceito via header HTTP `consentId` ou `consent_id`, incluído em **`request.header.consentId`** (resposta do gateway e mensagem ao MOP) e em `TraceDTO.consentId`, preservando o fluxo dos quatro eventos da interação.
+- **`eventTimestamp` (rastreio MOP Client):** no `POST /v1/anonymize/data`, o header `eventTimestamp` é **obrigatório em todo evento** (todas as fases), formato `YYYY-MM-DDTHHhmm:ss` (exemplo `2026-11-03T15h42:33`). O valor original é preservado em `request.header.eventTimestamp` e `trace.eventTimestamp` e encaminhado à PCM, sem substituição pela hora de recebimento. Ausência ou formato inválido → **HTTP 400**; o evento **não** é enviado ao MOP.
+- **`consent_id` (rastreio MOP Client):** no `POST /v1/anonymize/data`, o header `consent_id` é **obrigatório em Response 200–299 das Fases 2 e 3** (exceto webhooks). **Opcional** na Fase 1, em `httpType=Request` e em respostas 4xx/5xx. Quando obrigatório, ausência → **HTTP 400** e o evento **não** é enviado ao MOP. Se o header for enviado, deve ser URN RFC8141. **Não se aplica** ao funil (`POST /v1/data-funil-consents`).
 
 ### Enhancements
 
